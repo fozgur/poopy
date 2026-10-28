@@ -135,6 +135,7 @@ header{position:sticky;top:0;z-index:30;padding:14px var(--gut);
 .tally .v{font-weight:800;font-size:36px;letter-spacing:-1.4px;line-height:1.05;
   font-variant-numeric:tabular-nums}
 .tally .k{margin-top:4px;color:var(--muted);font-size:14px;font-weight:600}
+#weeknav{margin-top:20px}
 
 /* ---- chart cards ---- */
 .card{background:var(--card);border-radius:30px;padding:34px;margin-top:20px;
@@ -226,6 +227,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;font-weight:550;
 
   <div class="health" id="health"></div>
 
+  <div class="tally" id="weeknav"></div>
+
   <div class="card reveal"><div class="head"><h2>Günde kaç kez?</h2></div>
     <div class="chart" id="cVisits"></div></div>
 
@@ -274,19 +277,23 @@ function ago(ts) {
   return d === 1 ? "dün" : d + " gün önce";
 }
 
-function byDay(items) {
-  if (!items.length) return [];
+// her gün için (veri olsun olmasın) bir kova üretir, böylece pencere hep 7
+// gün gösterir.
+function byDayWindow(items, start, end) {
   const m = {};
   items.forEach(i => { const k = i.ts.slice(0, 10); m[k] = (m[k] || 0) + 1; });
-  const keys = Object.keys(m).sort(), out = [];
-  const cur = new Date(keys[0]), end = new Date(keys[keys.length - 1]);
+  const out = [], cur = new Date(start);
   while (cur <= end) {
-    const k = cur.toISOString().slice(0, 10);
+    const k = cur.getFullYear() + "-" + d2(cur.getMonth() + 1) + "-" + d2(cur.getDate());
     out.push({k, v: m[k] || 0});
     cur.setDate(cur.getDate() + 1);
   }
   return out;
 }
+const inWindow = (ts, start, end) => {
+  const t = new Date(ts.slice(0, 10) + "T00:00");
+  return t >= start && t <= end;
+};
 
 function niceNum(x, round) {
   const e = Math.floor(Math.log10(x)), f = x / Math.pow(10, e);
@@ -435,6 +442,7 @@ function render(d) {
 
   $("#stickers").innerHTML = [
     [fmtS(now.median_secs && Math.round(now.median_secs)), "medyan oyalanma"],
+    [now.weight_kg ? now.weight_kg.toFixed(1) + " kg" : "–", "medyan ağırlık"],
     [d.visits.length, "toplam ziyaret"],
   ].concat(now.short_stays ? [[now.short_stays, "girip çıkmış (<10 sn)"]] : [])
    .map(([a, b]) => `<div class="sticker"><div class="v">${a}</div><div class="k">${b}</div></div>`).join("");
@@ -448,35 +456,7 @@ function render(d) {
          <div>Her şey yolunda${li(now.checks.map(c => c.text))}</div></div>`)
     + `<div class="tally" id="tally"></div>`;
   paintTally();
-
-  const A = {animate: first};
-  drawChart($("#cVisits"), Object.assign({
-    type: "bar", aria: "Günlük ziyaret sayısı", empty: "Henüz ziyaret yok.",
-    points: byDay(d.visits).map(r => ({x: dmy(r.k), y: r.v, full: r.k})),
-    tip: p => `<b>${p.y}</b> ziyaret`,
-  }, A));
-
-  drawChart($("#cDur"), Object.assign({
-    type: "line", dark: true, aria: "Ziyaret başına toplam kalma süresi",
-    empty: "Süre verisi yok.",
-    points: d.visits.filter(x => x.secs != null).map(x => ({
-      x: dmy(x.ts), y: x.secs, parts: x.parts,
-      full: dmy(x.ts) + " " + hhmm(x.ts) + (x.parts > 1 ? ` · ${x.parts} giriş` : ""),
-    })),
-    yFmt: x => Math.round(x) + "s", tip: p => fmtS(p.y),
-  }, A));
-
-  drawChart($("#cWeight"), Object.assign({
-    type: "line", aria: "Ağırlık okumaları", empty: "Ağırlık verisi yok.",
-    points: d.weights.map(w => ({x: dmy(w.ts), y: w.kg, full: dmy(w.ts) + " " + hhmm(w.ts)})),
-    tip: p => `<b>${p.y.toFixed(1)}</b> kg`,
-  }, A));
-
-  drawChart($("#cCleans"), Object.assign({
-    type: "bar", aria: "Günlük temizlik döngüsü", empty: "Temizlik kaydı yok.",
-    points: byDay(d.cleans).map(r => ({x: dmy(r.k), y: r.v, full: r.k})),
-    tip: p => `<b>${p.y}</b> döngü`,
-  }, A));
+  paintCharts(first);
 
   const f = d.visits[0] || d.cleans[0];
   $("#foot").textContent = f
@@ -524,6 +504,77 @@ $("#health").addEventListener("click", e => {
   if (!b) return;
   dayOff += +b.dataset.day;
   paintTally();
+});
+
+// grafik penceresi: 0 = son 7 gün, 1 = ondan önceki 7 gün... aynı sliding
+// window mantığı, haftalık adımla.
+let weekOff = 0;
+function weekRange() {
+  const end = new Date(LAST.now.today + "T00:00");
+  end.setDate(end.getDate() - 7 * weekOff);
+  const start = new Date(end);
+  start.setDate(start.getDate() - 6);
+  return {start, end};
+}
+function maxWeekOff() {
+  const first = [LAST.visits[0], LAST.cleans[0], LAST.weights[0]]
+    .filter(Boolean).map(x => x.ts.slice(0, 10)).sort()[0];
+  if (!first) return 0;
+  const today = new Date(LAST.now.today + "T00:00");
+  return Math.max(0, Math.ceil((today - new Date(first + "T00:00")) / (7 * 864e5)));
+}
+
+function paintCharts(animate) {
+  const d = LAST; if (!d) return;
+  const mx = maxWeekOff();
+  weekOff = Math.min(Math.max(weekOff, 0), mx);
+  const {start, end} = weekRange();
+
+  $("#weeknav").innerHTML = `<div class="dayhead">
+      <button class="nav" data-week="1" aria-label="Önceki hafta"
+        ${weekOff >= mx ? "disabled" : ""}>${chev("M15 5l-7 7 7 7")}</button>
+      <span class="dl">${dmy(start)} – ${dmy(end)}</span>
+      <button class="nav" data-week="-1" aria-label="Sonraki hafta"
+        ${weekOff <= 0 ? "disabled" : ""}>${chev("M9 5l7 7-7 7")}</button>
+    </div>`;
+
+  const A = {animate};
+  drawChart($("#cVisits"), Object.assign({
+    type: "bar", aria: "Günlük ziyaret sayısı", empty: "Bu haftada ziyaret yok.",
+    points: byDayWindow(d.visits, start, end).map(r => ({x: dmy(r.k), y: r.v, full: r.k})),
+    tip: p => `<b>${p.y}</b> ziyaret`,
+  }, A));
+
+  drawChart($("#cDur"), Object.assign({
+    type: "line", dark: true, aria: "Ziyaret başına toplam kalma süresi",
+    empty: "Bu haftada süre verisi yok.",
+    points: d.visits.filter(x => x.secs != null && inWindow(x.ts, start, end)).map(x => ({
+      x: dmy(x.ts), y: x.secs, parts: x.parts,
+      full: dmy(x.ts) + " " + hhmm(x.ts) + (x.parts > 1 ? ` · ${x.parts} giriş` : ""),
+    })),
+    yFmt: x => Math.round(x) + "s", tip: p => fmtS(p.y),
+  }, A));
+
+  drawChart($("#cWeight"), Object.assign({
+    type: "line", aria: "Ağırlık okumaları", empty: "Bu haftada ağırlık verisi yok.",
+    points: d.weights.filter(w => inWindow(w.ts, start, end)).map(w => ({
+      x: dmy(w.ts), y: w.kg, full: dmy(w.ts) + " " + hhmm(w.ts),
+    })),
+    tip: p => `<b>${p.y.toFixed(1)}</b> kg`,
+  }, A));
+
+  drawChart($("#cCleans"), Object.assign({
+    type: "bar", aria: "Günlük temizlik döngüsü", empty: "Bu haftada temizlik kaydı yok.",
+    points: byDayWindow(d.cleans, start, end).map(r => ({x: dmy(r.k), y: r.v, full: r.k})),
+    tip: p => `<b>${p.y}</b> döngü`,
+  }, A));
+}
+
+$("#weeknav").addEventListener("click", e => {
+  const b = e.target.closest("[data-week]");
+  if (!b) return;
+  weekOff += +b.dataset.week;
+  paintCharts(false);
 });
 
 function paintWhen() {
