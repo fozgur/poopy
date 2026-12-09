@@ -68,6 +68,7 @@ header{position:sticky;top:0;z-index:30;padding:14px var(--gut);
 .big-u{display:block;font-weight:700;font-size:26px;letter-spacing:-.6px;
   line-height:1.2;margin-top:6px;max-width:9ch}
 .when{margin:18px 0 0;color:var(--muted);font-size:16px;font-weight:550;position:relative}
+.upd{margin:6px 0 0;color:var(--muted);font-size:13px;font-weight:600;position:relative}
 .inout{display:inline-flex;align-items:center;gap:6px;background:var(--card-2);
   color:var(--orange);border-radius:9999px;padding:4px 12px;font-size:14px;
   font-weight:750;margin-left:6px;white-space:nowrap}
@@ -220,6 +221,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;font-weight:550;
     <p class="eyebrow">bugün</p>
     <p class="big"><span id="big">–</span><span class="big-u" id="bigu">kez gitti</span></p>
     <p class="when" id="when">&nbsp;</p>
+    <p class="upd" id="upd"></p>
     <img class="cat" src="sutlac.png" alt="Sütlaç">
   </div>
 
@@ -578,6 +580,8 @@ $("#weeknav").addEventListener("click", e => {
 });
 
 function paintWhen() {
+  const u = LAST && LAST.updated;
+  $("#upd").textContent = u ? `veri güncellendi ${ago(u)} · ${dmy(u)} ${hhmm(u)}` : "";
   const last = LAST && LAST.visits[LAST.visits.length - 1];
   if (!last) { $("#when").textContent = "henüz ziyaret yok"; return; }
   const io = last.parts > 1

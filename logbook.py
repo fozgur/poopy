@@ -190,6 +190,9 @@ def payload():
     al = [c for c in kont if not c["ok"]]
     return {
         "device": "POOPY NANO 3",
+        # poll.py bu dosyayı sadece bulut çağrısı başarılıysa yazıyor, yani bu
+        # damga son başarılı güncellemenin zamanı.
+        "updated": datetime.datetime.now().isoformat(timespec="seconds"),
         "now": {
             "status": cur.get(24), "cleaning": cur.get(101),
             # ponytail: a single reading swings 1.0-3.2 kg for the same cat, so the
