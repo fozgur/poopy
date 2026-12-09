@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"   # GitHub scheduled runs get dropped/delayed for hours;
   workflow_dispatch:         # the 6 dk cadence lives in the loop below, not in cron
+    inputs:
+      days:
+        description: "İlk denemede kaç gün geriye bakılsın (boş = 7, kesinti onarımı için büyüt)"
+        type: number
+        required: false
 
 permissions:
   contents: write
@@ -25,13 +30,18 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install tinytuya
       - name: poll 10x, 6 dk arayla
+        env:
+          BACKFILL_DAYS: ${{ inputs.days }}
         run: |
           git config user.name  "poopy-bot"
           git config user.email "bot@users.noreply.github.com"
+          # uzun geriye bakış sadece ilk denemede; sonrakiler API kotasını yemesin
+          days="$BACKFILL_DAYS"
           for i in $(seq 10); do
-            if python poll.py; then
+            if python poll.py $days; then
               git add events.jsonl device_log.jsonl api/data.json
               git diff --cached --quiet || { git commit -q -m "poll $(date -Iseconds)"; git pull --rebase -q; git push -q; }
             fi
+            days=""
             if [ "$i" -lt 10 ]; then sleep 340; fi
           done
