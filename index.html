@@ -89,6 +89,8 @@ header{position:sticky;top:0;z-index:30;padding:14px var(--gut);
 .sticker:nth-child(2){background:var(--card-2)}
 .sticker .v{font-weight:800;font-size:36px;letter-spacing:-1.4px;line-height:1.05;
   font-variant-numeric:tabular-nums}
+.sticker .v{white-space:nowrap}
+.sticker .v small{font-size:.5em;font-weight:700;letter-spacing:0;margin-left:3px;color:var(--muted)}
 .sticker .k{margin-top:4px;color:var(--muted);font-size:14px;font-weight:600}
 
 /* ---- sağlık durumu + günlük sayaç ---- */
@@ -239,6 +241,8 @@ body:has(.hist[open]){overflow:hidden}
   .when{font-size:14px}
   .cat{right:-4px;bottom:-38px}
   .stickers{margin-top:52px}
+  .sticker{padding:18px}
+  .sticker .v{font-size:30px;letter-spacing:-1px}
   .card{padding:26px 22px;border-radius:26px}
   .card h2{font-size:26px}
   .legend{margin-left:0;width:100%}
@@ -508,9 +512,20 @@ function render(d) {
   $("#bigu").textContent = "kez gitti";
   paintWhen();
 
+  // türün son 20 ziyareti üzerinden, tek bir uzun kaka çiş medyanını çekmesin diye ayrı
+  const medS = k => {
+    const s = d.visits.filter(v => v.kind === k && v.secs != null).slice(-20)
+      .map(v => v.secs).sort((a, b) => a - b), m = s.length >> 1;
+    return s.length ? Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null;
+  };
+  // birimler küçük: "2 dk 00 sn" tam boy mobil karta sığmıyordu
+  const u = (n, b) => `${n}<small>${b}</small>`;
+  const sure = s => s == null ? "–" : s < 60 ? u(s, "sn")
+    : u(Math.floor(s / 60), "dk") + " " + u(d2(s % 60), "sn");
   $("#stickers").innerHTML = [
-    [fmtS(now.median_secs && Math.round(now.median_secs)), "medyan oyalanma"],
-    [now.weight_kg ? now.weight_kg.toFixed(1) + " kg" : "–", "medyan ağırlık"],
+    [sure(medS("çiş")), "medyan çiş oyalanması"],
+    [sure(medS("kaka")), "medyan kaka oyalanması"],
+    [now.weight_kg ? u(now.weight_kg.toFixed(1), "kg") : "–", "medyan ağırlık"],
     [d.visits.length, "toplam ziyaret"],
   ].concat(now.short_stays ? [[now.short_stays, "girip çıkmış (<10 sn)"]] : [])
    .map(([a, b]) => `<div class="sticker"><div class="v">${a}</div><div class="k">${b}</div></div>`).join("");
@@ -663,7 +678,7 @@ function paintWhen() {
 const GUN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 const CIHAZ = {online: "çevrimiçi", offline: "çevrimdışı", activated: "eşleştirildi",
   reset: "sıfırlandı", command: "komut", firmware: "yazılım güncellemesi",
-  signal: "Wi-Fi sinyali", restart: "yeniden başladı", timing: "zamanlama"};
+  restart: "yeniden başladı", timing: "zamanlama"};
 const AD = {pee: "çiş", poo: "kaka", visit: "ziyaret", clean: "temizlik", dev: "olay"};
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})[c]);
@@ -690,7 +705,7 @@ function histRow(i) {
     ico = CLEAN_SVG;
     txt = `<b>temizlik</b>${s != null ? " · " + fmtS(s) : ""}`;
   } else if (i.k === "dev") {
-    const val = x.value == null ? "" : " · " + esc(x.value) + (x.name === "signal" ? " dBm" : "");
+    const val = x.value == null ? "" : " · " + esc(x.value);
     txt = `<b>${esc(CIHAZ[x.name] || x.name)}</b>${val}`;
   } else {
     if (i.k !== "visit") ico = svg(i.k, "");
@@ -726,7 +741,11 @@ function paintHist() {
     box.innerHTML = `<p class="hnote">cihaz logu yükleniyor…</p>`;
     fetch("device_log.jsonl", {cache: "no-store"})
       .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(t => { devLog = t.split("\n").filter(Boolean).map(l => JSON.parse(l)); paintHist(); })
+      .then(t => {
+        // saatlik Wi-Fi ölçümleri listenin %95'i, asıl olayları boğuyordu
+        devLog = t.split("\n").filter(Boolean).map(l => JSON.parse(l)).filter(e => e.name !== "signal");
+        paintHist();
+      })
       .catch(() => { if (histF === "dev") box.innerHTML = `<p class="hnote">cihaz logu alınamadı</p>`; });
     return;
   }
@@ -740,7 +759,7 @@ function paintHist() {
     while (j < items.length && items[j].ts.slice(0, 10) === k) j++;
     const grp = items.slice(i, j);
     // filtreli listede birkaç gün kakasız geçmesi normal; boşluk sadece tüm kayıtta anlamlı
-    if (i > 0 && (histF === "all" || histF === "dev")) {
+    if (i > 0 && histF === "all") {
       const a = new Date(k + "T00:00"), b = new Date(items[i - 1].ts.slice(0, 10) + "T00:00");
       a.setDate(a.getDate() + 1); b.setDate(b.getDate() - 1);
       const gun = Math.round((b - a) / 864e5) + 1;

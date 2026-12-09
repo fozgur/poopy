@@ -184,7 +184,6 @@ def payload():
     recent = [w["kg"] for w in weights[-12:]]
     sess = sessions(visits)
     today = datetime.date.today().isoformat()
-    done = [s["secs"] for s in sess if s["secs"]]
     bugun = [s for s in sess if s["ts"][:10] == today]
     kont = checks(sess, evs)
     al = [c for c in kont if not c["ok"]]
@@ -202,7 +201,6 @@ def payload():
             # dp7 sayacı girip çıkmaları ayrı ayrı sayıyor.
             "visits_today": sum(1 for s in sess if s["ts"][:10] == today),
             "clean_count": cur.get(124),
-            "median_secs": median(done[-20:]),
             "merge_gap": MERGE_GAP,
             "faults": [f for i, f in enumerate(FAULTS) if fault >> i & 1],
             "short_stays": sum(1 for s in sess if s["short"]),
