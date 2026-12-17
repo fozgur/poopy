@@ -1428,3 +1428,12 @@
 {"ts": "2026-12-17T18:12:57", "ms": 1797527577000, "event": 8, "name": "signal", "value": "-76"}
 {"ts": "2026-12-17T19:12:57", "ms": 1797531177000, "event": 8, "name": "signal", "value": "-77"}
 {"ts": "2026-12-17T20:12:57", "ms": 1797534777000, "event": 8, "name": "signal", "value": "-77"}
+{"ts": "2026-12-17T21:12:58", "ms": 1797538378000, "event": 8, "name": "signal", "value": "-77"}
+{"ts": "2026-12-17T22:12:58", "ms": 1797541978000, "event": 8, "name": "signal", "value": "-77"}
+{"ts": "2026-12-17T23:12:58", "ms": 1797545578000, "event": 8, "name": "signal", "value": "-78"}
+{"ts": "2026-12-17T23:18:06", "ms": 1797545886949, "event": 1, "name": "online", "value": null}
+{"ts": "2026-12-17T23:21:48", "ms": 1797546108080, "event": 1, "name": "online", "value": null}
+{"ts": "2026-12-17T23:24:18", "ms": 1797546258230, "event": 2, "name": "offline", "value": null}
+{"ts": "2026-12-17T23:24:31", "ms": 1797546271704, "event": 1, "name": "online", "value": null}
+{"ts": "2026-12-17T23:27:01", "ms": 1797546421770, "event": 2, "name": "offline", "value": null}
+{"ts": "2026-12-17T23:30:25", "ms": 1797546625340, "event": 1, "name": "online", "value": null}
