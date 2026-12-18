@@ -1181,3 +1181,5 @@
 {"ts": "2026-12-19T00:10:17", "dp": 6, "name": "cat_weight", "old": 32, "new": 31}
 {"ts": "2026-12-19T00:10:17", "dp": 7, "name": "excretion_times_day", "old": 0, "new": 1}
 {"ts": "2026-12-19T00:10:17", "dp": 8, "name": "excretion_time_day", "old": 66, "new": 52}
+{"ts": "2026-12-19T00:20:13", "dp": 24, "name": "status", "old": "standly", "new": "clean"}
+{"ts": "2026-12-19T00:22:14", "dp": 24, "name": "status", "old": "clean", "new": "standly"}
