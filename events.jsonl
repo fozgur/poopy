@@ -1196,3 +1196,4 @@
 {"ts": "2026-12-20T00:43:22", "dp": 7, "name": "excretion_times_day", "old": 0, "new": 1}
 {"ts": "2026-12-20T00:43:22", "dp": 8, "name": "excretion_time_day", "old": 103, "new": 221}
 {"ts": "2026-12-20T00:53:18", "dp": 24, "name": "status", "old": "standly", "new": "clean"}
+{"ts": "2026-12-20T00:55:19", "dp": 24, "name": "status", "old": "clean", "new": "standly"}
