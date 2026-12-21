@@ -1215,3 +1215,8 @@
 {"ts": "2026-12-21T08:50:17", "dp": 8, "name": "excretion_time_day", "old": 180, "new": 40}
 {"ts": "2026-12-21T09:00:14", "dp": 24, "name": "status", "old": "standly", "new": "clean"}
 {"ts": "2026-12-21T09:02:14", "dp": 24, "name": "status", "old": "clean", "new": "standly"}
+{"ts": "2026-12-21T14:01:42", "dp": 6, "name": "cat_weight", "old": 24, "new": 16}
+{"ts": "2026-12-21T14:01:42", "dp": 7, "name": "excretion_times_day", "old": 1, "new": 2}
+{"ts": "2026-12-21T14:01:42", "dp": 8, "name": "excretion_time_day", "old": 40, "new": 22}
+{"ts": "2026-12-21T14:11:37", "dp": 24, "name": "status", "old": "standly", "new": "clean"}
+{"ts": "2026-12-21T14:13:39", "dp": 24, "name": "status", "old": "clean", "new": "standly"}
