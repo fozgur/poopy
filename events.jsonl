@@ -1299,3 +1299,4 @@
 {"ts": "2026-12-26T09:36:41", "dp": 6, "name": "cat_weight", "old": 33, "new": 32}
 {"ts": "2026-12-26T09:36:41", "dp": 7, "name": "excretion_times_day", "old": 0, "new": 1}
 {"ts": "2026-12-26T09:36:41", "dp": 8, "name": "excretion_time_day", "old": 59, "new": 55}
+{"ts": "2026-12-26T09:46:37", "dp": 24, "name": "status", "old": "standly", "new": "clean"}
