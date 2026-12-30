@@ -1377,3 +1377,11 @@
 {"ts": "2026-12-30T00:38:50", "dp": 8, "name": "excretion_time_day", "old": 94, "new": 53}
 {"ts": "2026-12-30T00:48:46", "dp": 24, "name": "status", "old": "standly", "new": "clean"}
 {"ts": "2026-12-30T00:50:48", "dp": 24, "name": "status", "old": "clean", "new": "standly"}
+{"ts": "2026-12-30T09:35:03", "dp": 7, "name": "excretion_times_day", "old": 4, "new": 5}
+{"ts": "2026-12-30T09:35:04", "dp": 6, "name": "cat_weight", "old": 15, "new": 12}
+{"ts": "2026-12-30T09:35:04", "dp": 8, "name": "excretion_time_day", "old": 53, "new": 10}
+{"ts": "2026-12-30T11:44:56", "dp": 6, "name": "cat_weight", "old": 12, "new": 32}
+{"ts": "2026-12-30T11:44:56", "dp": 7, "name": "excretion_times_day", "old": 5, "new": 6}
+{"ts": "2026-12-30T11:44:56", "dp": 8, "name": "excretion_time_day", "old": 10, "new": 50}
+{"ts": "2026-12-30T11:54:52", "dp": 24, "name": "status", "old": "standly", "new": "clean"}
+{"ts": "2026-12-30T11:56:54", "dp": 24, "name": "status", "old": "clean", "new": "standly"}
