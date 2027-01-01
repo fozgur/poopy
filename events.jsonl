@@ -1428,3 +1428,4 @@
 {"ts": "2027-01-01T10:45:25", "dp": 8, "name": "excretion_time_day", "old": 64, "new": 52}
 {"ts": "2027-01-01T10:55:21", "dp": 24, "name": "status", "old": "standly", "new": "clean"}
 {"ts": "2027-01-01T10:57:22", "dp": 24, "name": "status", "old": "clean", "new": "standly"}
+{"ts": "2027-01-01T23:47:44", "dp": 7, "name": "excretion_times_day", "old": 1, "new": 0}
